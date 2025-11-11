@@ -1,0 +1,28 @@
+name: Assets
+on:
+  push:
+    branches: [ ci ]
+
+jobs:
+  build:
+    name: Generate assets
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+    # - name: Setup Xcode
+    #   run: |
+    #     sudo rm -rf /Applications/Xcode.app
+    #     sudo xcode-select -s /Applications/Xcode_26.0.1.app/Contents/Developer
+    #     xcodebuild -version
+      - name: Run scripts
+        run: |
+          cd firefox-brand-generator
+          cargo run -- ../config.json ../brands/official ../static -o ../dist-official --only assets-car
+          cargo run -- ../config.json ../brands/unofficial ../static -o ../dist-unofficial --only assets-car
+          cargo run -- ../config.json ../brands/aurora ../static -o ../dist-aurora --only assets-car
+          cargo run -- ../config.json ../brands/nightly ../static -o ../dist-nightly --only assets-car
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          pattern: dist-*
+          retention-days: 30
